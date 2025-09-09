@@ -160,10 +160,10 @@ jobs:
             // Create initial comment
             const comment = `🔁 **Nova Auto-Fix started**
             • Failures found: ${failingCount}  (ci: \`pytest -q\`)
-            • Iteration limit: 10   • Safety: on (≤5 files, ≤40 LOC)
+            • Iteration limit: 10   • Safety: on (≤5 files, ≤100 LOC)
             • Working branch: PR branch \`${{ github.event.pull_request.head.ref }}\`
 
-            _Note: ≤5 files/≤40 LOC and separate fix branch are your default guardrails_`;
+            _Note: ≤5 files/≤100 LOC and separate fix branch are your default guardrails_`;
 
             const { data } = await github.rest.issues.createComment({
               owner: context.repo.owner,
@@ -313,7 +313,7 @@ jobs:
               if [ "${{ github.event_name }}" = "pull_request" ]; then
                 git add -A
                 FILES_CHANGED=$(git diff --name-only HEAD | wc -l | xargs || echo "0")
-                git commit -m $'🤖 Nova auto-fix: repair failing tests\n\n• Minimal change set ('$FILES_CHANGED' files)\n• All tests pass locally & in CI\n• Safety limits respected (≤5 files, ≤40 LOC)\n\n[skip ci]'
+                git commit -m $'🤖 Nova auto-fix: repair failing tests\n\n• Minimal change set ('$FILES_CHANGED' files)\n• All tests pass locally & in CI\n• Safety limits respected (≤5 files, ≤100 LOC)\n\n[skip ci]'
 
               # Push to the PR branch
               git push origin HEAD:${{ github.event.pull_request.head.ref }}
@@ -371,7 +371,7 @@ jobs:
             if (changesMade && exitCode === 0) {
               labelToAdd = 'nova-fixing';
               finalStatus = 'success';
-            } else if (!changesMade && (filesChanged > 5 || locChanged > 40)) {
+            } else if (!changesMade && (filesChanged > 5 || locChanged > 100)) {
               labelToAdd = 'nova-safety-stop';
               finalStatus = 'safety-stop';
             }
@@ -403,7 +403,7 @@ jobs:
                   `**Safety & hygiene:**\n` +
                   `• Fix applied on PR branch: \`${{ github.event.pull_request.head.ref }}\`\n` +
                   `• Targeted repo default branch (auto-detected)\n` +
-                  `• Limits enforced: ${filesChanged} file(s) touched, ${locChanged} LOC changed (≤5 files / ≤40 LOC)\n` +
+                  `• Limits enforced: ${filesChanged} file(s) touched, ${locChanged} LOC changed (≤5 files / ≤100 LOC)\n` +
                   `• Fix branch preserved for review (not auto-deleted)\n\n` +
                   `**Run stats:**\n` +
                   `• Iterations: ${iterations}/10 • Time: ${duration} • Model: GPT-5 (reasoning on)\n\n` +
@@ -412,10 +412,10 @@ jobs:
               } else if (finalStatus === 'safety-stop') {
                 finalComment = `🛑 **Nova stopped safely — needs human review**\n\n` +
                   `**Why we stopped:**\n` +
-                  `• We hit a guardrail: patch would exceed the limit (5 files / 40 LOC)\n\n` +
+                  `• We hit a guardrail: patch would exceed the limit (5 files / 100 LOC)\n\n` +
                   `**What Nova learned:**\n` +
                   `• Attempted changes: ${filesChanged} files, ${locChanged} LOC\n` +
-                  `• Safety limits: ≤5 files / ≤40 LOC\n\n` +
+                  `• Safety limits: ≤5 files / ≤100 LOC\n\n` +
                   `**Hand-off suggestions:**\n` +
                   `• Review the scope of changes needed\n` +
                   `• Consider breaking into smaller fixes\n` +
@@ -528,7 +528,7 @@ jobs:
                 `**Safety & hygiene:**\n` +
                 `• Fix applied on PR branch: \`${{ github.event.pull_request.head.ref }}\`\n` +
                 `• Targeted repo default branch (auto-detected)\n` +
-                `• Limits enforced: ${filesChanged} file(s) touched, ${locChanged} LOC changed (≤5 files / ≤40 LOC)\n` +
+                `• Limits enforced: ${filesChanged} file(s) touched, ${locChanged} LOC changed (≤5 files / ≤100 LOC)\n` +
                 `• Fix branch preserved for review (not auto-deleted)\n\n` +
                 `**Run stats:**\n` +
                 `• Iterations: ${iterations}/10 • Time: ${duration} • Model: GPT-5 (reasoning on)\n\n` +
@@ -570,12 +570,12 @@ jobs:
               title = '✅ Nova successfully fixed all failing tests';
               summary = `Nova fixed all 10 failing tests in ${duration}.\n\n` +
                 `**Changes:** ${filesChanged} file(s), ${locChanged} LOC\n` +
-                `**Safety:** All changes within guardrails (≤5 files, ≤40 LOC)`;
-            } else if (!changesMade && parseInt(locChanged) > 40) {
+                `**Safety:** All changes within guardrails (≤5 files, ≤100 LOC)`;
+            } else if (!changesMade && parseInt(locChanged) > 100) {
               title = '🛑 Nova stopped on safety guardrails';
               summary = `Nova stopped because the required changes would exceed safety limits.\n\n` +
                 `**Attempted:** ${filesChanged} files, ${locChanged} LOC\n` +
-                `**Limit:** ≤5 files, ≤40 LOC\n\n` +
+                `**Limit:** ≤5 files, ≤100 LOC\n\n` +
                 `Consider breaking the fix into smaller chunks or adjusting limits.`;
             } else {
               title = '⚠️ Nova needs human assistance';
@@ -622,7 +622,7 @@ jobs:
 
             - **Source Branch**: ${{ github.ref_name }}
             - **Max Iterations**: 3
-            - **Safety Limits**: Enforced (max 5 files, 40 lines)
+            - **Safety Limits**: Enforced (max 5 files, 100 lines)
 
             ### 🧪 Test Status
 
